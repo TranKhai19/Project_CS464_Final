@@ -14,12 +14,14 @@
                 <StackPanel x:Name="LayoutRoot" DataContext="{Binding}" Orientation="Vertical" HorizontalAlignment="Left" Height="auto" Width="auto">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                         <Label Content="Categories:" Margin="18,0,0,0" Foreground="#1DA1F2" FontWeight="Bold"/>
-                        <ComboBox ItemsSource="{Binding}" x:Name="categoriesComboBox"
+                        <ComboBox ItemsSource="{Binding Categories}" x:Name="categoriesComboBox"
+                          SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
                           IsSynchronizedWithCurrentItem="True"
                           DisplayMemberPath="Name" Height="23" Margin="12" Width="200"
                           Background="#F3F6FB" BorderBrush="#6C63FF" BorderThickness="1"
-                          Foreground="#222" FontSize="15">
-                            <ComboBox.ItemsPanel>
+                          Foreground="#222" FontSize="15"
+                          SelectionChanged="CategoriesComboBox_SelectionChanged">
+                        <ComboBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <VirtualizingStackPanel />
                                 </ItemsPanelTemplate>
@@ -36,8 +38,8 @@
                     </StackPanel>
                     <Frame x:Name="MainFrame" Margin="20" />
                     <DataGrid AutoGenerateColumns="False" Height="165" 
-                      ItemsSource="{Binding }"
-                      x:Name="ProductsDataGrid" RowDetailsVisibilityMode="VisibleWhenSelected"
+                        ItemsSource="{Binding Books}"
+                        x:Name="ProductsDataGrid" RowDetailsVisibilityMode="VisibleWhenSelected"
                       Width="550" HorizontalAlignment="Center" Margin="20,0,20,10"
                       SelectionMode="Single"
                       Background="#F3F6FB" BorderBrush="#B5B5B5" BorderThickness="1"

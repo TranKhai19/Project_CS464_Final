@@ -5,28 +5,41 @@ using System.Diagnostics;
 namespace BookStoreLIB {
     internal class DALUserInfo {
 
-        public int LogIn(string username, string password) {
-            var conn = new SqlConnection(Properties.Settings.Default.Connection);
-            try {
+        public int LogIn(string username, string password)
+        {
+            string connStr = Properties.Settings.Default.Connection;
+            Debug.WriteLine($"Using Connection: {connStr}");
+            var conn = new SqlConnection(connStr);
+            try
+            {
+                Debug.WriteLine($"Login attempt: Username={username.Trim()}, Password={password.Trim()}");
                 SqlCommand cmd = new SqlCommand();
                 cmd.Connection = conn;
-                cmd.CommandText = "SELECT UserId FROM UserData WHERE UserName = @UserName AND Password = @Password";
-                cmd.Parameters.AddWithValue("@UserName", username);
-                cmd.Parameters.AddWithValue("@Password", password);
+                cmd.CommandText = "SELECT UserID FROM dbo.UserData WHERE UserName = @UserName AND Password = @Password"; // Sửa UserId thành UserID (theo schema)
+                cmd.Parameters.AddWithValue("@UserName", username.Trim());
+                cmd.Parameters.AddWithValue("@Password", password.Trim());
                 conn.Open();
                 object result = cmd.ExecuteScalar();
-                if (result != null && int.TryParse(result.ToString(), out int userId)) {
+                if (result != null && int.TryParse(result.ToString(), out int userId))
+                {
+                    Debug.WriteLine($"Login successful, UserID: {userId}");
                     return userId;
-                } else {
+                }
+                else
+                {
+                    Debug.WriteLine("No matching user found in database.");
                     return -1;
                 }
             }
-            catch (Exception ex) {
-                Debug.WriteLine(ex.ToString());
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Login error: {ex.ToString()}");
                 return -1;
             }
-            finally {
-                if (conn.State == System.Data.ConnectionState.Open) {
+            finally
+            {
+                if (conn.State == System.Data.ConnectionState.Open)
+                {
                     conn.Close();
                 }
             }

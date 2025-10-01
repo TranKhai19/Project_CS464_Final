@@ -20,34 +20,36 @@ namespace BookStoreLIB
         public DataSet GetBooks(bool isManager)
         {
             DataSet ds = new DataSet();
-            using (SqlConnection conn = new SqlConnection("Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=BookStore;Integrated Security=True;Connect Timeout=30;Encrypt=False"))
+            string connStr = Properties.Settings.Default.Connection;
+            using (SqlConnection conn = new SqlConnection(connStr))
             {
                 conn.Open();
-                string query = @"SELECT b.*, c.Name AS CategoryName, s.Name AS SupplierName
-                         FROM dbo.BookData b
-                         JOIN dbo.Category c ON b.CategoryID = c.CategoryID
-                         JOIN dbo.Supplier s ON b.SupplierID = s.SupplierID
-                         WHERE (b.InStock > 0 OR @IsManager = 1)";
-                using (SqlDataAdapter adapter = new SqlDataAdapter(query, conn))
-                {
-                    adapter.SelectCommand.Parameters.AddWithValue("@IsManager", isManager);
-                    adapter.Fill(ds);
-                    ds.Tables[0].TableName = "Books";
-                    ds.Tables.Add(GetCategoryTable(conn)); // Giả sử có phương thức lấy Category
-                    ds.Tables.Add(GetSupplierTable(conn)); // Giả sử có phương thức lấy Supplier
-                }
+
+                // Load Category
+                SqlDataAdapter catAdapter = new SqlDataAdapter("SELECT * FROM dbo.Category", conn);
+                catAdapter.Fill(ds, "Category");
+
+                // Load Books (join với Category và Supplier nếu cần)
+                string booksQuery = isManager ? "SELECT * FROM dbo.BookData" : "SELECT * FROM dbo.BookData WHERE InStock > 0";
+                SqlDataAdapter bookAdapter = new SqlDataAdapter(booksQuery, conn);
+                bookAdapter.Fill(ds, "Books");
+
+                // Load Supplier nếu cần
+                SqlDataAdapter supAdapter = new SqlDataAdapter("SELECT * FROM dbo.Supplier", conn);
+                supAdapter.Fill(ds, "Supplier");
             }
             return ds;
+        
         }
 
-        private DataTable GetCategoryTable(SqlConnection conn)
+        public DataTable GetCategoryTable(SqlConnection conn)
         {
             DataTable dt = new DataTable("Category");
             new SqlDataAdapter("SELECT * FROM dbo.Category", conn).Fill(dt);
             return dt;
         }
 
-        private DataTable GetSupplierTable(SqlConnection conn)
+        public DataTable GetSupplierTable(SqlConnection conn)
         {
             DataTable dt = new DataTable("Supplier");
             new SqlDataAdapter("SELECT * FROM dbo.Supplier", conn).Fill(dt);

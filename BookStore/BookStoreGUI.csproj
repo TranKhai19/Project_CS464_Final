@@ -292,6 +292,7 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="SQLQuery1.sql" />
     <Content Include="Tables.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
